@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>1110G Midterm Flashcards</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #f8fafc;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px;
+  }
+  .container {
+    max-width: 760px;
+    width: 100%;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    padding: 24px 32px;
+    text-align: center;
+  }
+  h1 { margin-bottom: 10px; }
+  .progress { color: #475569; font-size: 0.9rem; margin-bottom: 8px; }
+  .term { font-size: 1.35rem; font-weight: 600; margin: 16px 0 8px; }
+  .definition { color: #64748b; font-size: 1rem; min-height: 80px; }
+  .controls {
+    display: flex; flex-wrap: wrap;
+    gap: 10px; justify-content: center; margin-top: 20px;
+  }
+  button {
+    background: #e2e8f0;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  button:hover { background: #cbd5e1; }
+  button.green { background: #22c55e; color: white; }
+  footer { color: #94a3b8; font-size: 0.78rem; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📚 1110G Midterm Flashcards</h1>
+  <div class="progress" id="progress">Card 1 of 1</div>
+  <div class="term" id="term">Loading…</div>
+  <div class="definition" id="definition">(Press Space or click “Show Answer”)</div>
+
+  <div class="controls">
+    <button id="showBtn" class="green">Show Answer</button>
+    <button id="prevBtn">Previous</button>
+    <button id="nextBtn">Next</button>
+    <button id="shuffleBtn">Shuffle (S)</button>
+    <button id="copyBtn">Copy for Quizlet</button>
+  </div>
+
+  <footer>← Previous · → Next · Space = Show/Hide · S = Shuffle</footer>
+</div>
+
+<script>
+const FLASHCARDS = [
+  { term: "Native American Origins", definition: "The study of how the first peoples came to the Americas, most commonly through migration from Asia over thousands of years, followed by the development of diverse societies across North and South America." },
+  { term: "The Three Sisters: Corn, Beans, and Squash", definition: "A Native American agricultural system in which corn, beans, and squash were planted together because they supported one another nutritionally and environmentally." },
+  { term: "Early Agriculture", definition: "The shift from hunting and gathering to farming, which allowed for larger populations, more permanent settlements, and the growth of complex societies." },
+  { term: "Native American Culture vs. European Culture", definition: "Native American societies often emphasized communal land use and reciprocal relationships with nature, while Europeans more often stressed private property, hierarchy, and individual ownership." },
+  { term: "Leif Erikson", definition: "A Norse explorer believed to have reached North America around the year 1000, centuries before Columbus." },
+  { term: "The Columbian Exchange", definition: "The widespread transfer of plants, animals, diseases, people, and ideas between the Eastern and Western Hemispheres after 1492." },
+  { term: "Hernán Cortés", definition: "The Spanish conquistador who defeated the Aztec Empire in the early 1500s through military force, alliances, and disease." },
+  { term: "Juan de Oñate", definition: "A Spanish colonizer who led settlement into present-day New Mexico and is remembered both for colonization and for brutal violence against Native peoples." },
+  { term: "The Story of Pocahontas vs. the Reality", definition: "Popular stories romanticize Pocahontas, but historically she was a Powhatan girl caught in colonial politics whose life reflected power imbalances between Native people and English settlers." },
+  { term: "Relations between the Colonists and Native Americans", definition: "Relations ranged from trade and alliance to warfare and displacement, but increasingly colonization led to violence, land seizure, and Native resistance." },
+  { term: "Roanoke", definition: "The first English colony in North America, established in the 1580s and later known as the 'Lost Colony' because its settlers disappeared." },
+  { term: "Jamestown", definition: "Founded in 1607, Jamestown was the first permanent English settlement in North America and survived through tobacco cultivation and support from England." },
+  { term: "The Puritans", definition: "English Protestants who wanted to purify the Church of England and established colonies in New England built around strict religious values." },
+  { term: "The Pilgrims", definition: "Separatists who broke from the Church of England and founded Plymouth Colony in 1620 in search of religious freedom." },
+  { term: "The Quakers", definition: "Members of the Religious Society of Friends who believed in spiritual equality, rejected formal hierarchy, and were associated with Pennsylvania." },
+  { term: "Anne Hutchinson", definition: "A Puritan woman who challenged religious authorities in Massachusetts Bay and was banished for her beliefs." },
+  { term: "The Doctrine of Grace vs. the Doctrine of Works", definition: "The doctrine of grace taught that salvation came through God's mercy rather than human effort, while the doctrine of works suggested that actions could help earn salvation." },
+  { term: "The Salem Witch Hunt", definition: "A 1692 episode of mass hysteria in colonial Massachusetts in which accusations of witchcraft led to trials and executions." },
+  { term: "Gender Roles (Western and Native American)", definition: "European societies often had more rigid patriarchal roles, while many Native societies had more flexible gender systems and sometimes greater authority for women." },
+  { term: "Coverture", definition: "An English legal doctrine under which a married woman's legal identity was absorbed into that of her husband." },
+  { term: "Indentured Servants", definition: "Laborers who worked for a set number of years in exchange for passage, food, or shelter, often under harsh conditions." },
+  { term: "Slavery", definition: "A system of forced labor in which enslaved people were treated as property, becoming central to colonial and later American economic life." },
+  { term: "The 7 Years War / French and Indian War / First Truly Global War", definition: "A worldwide conflict between Britain and France that reshaped North America and left Britain in debt, helping lead to tensions with the colonies." },
+  { term: "Patriot Arguments", definition: "Patriots argued that Britain violated colonial rights through taxation without representation, standing armies, and interference with self-government." },
+  { term: "Loyalist Arguments", definition: "Loyalists believed remaining with Britain offered stability, protection, and legitimate government, and they saw rebellion as dangerous and unlawful." },
+  { term: "French Aid during the Revolutionary War", definition: "France provided money, supplies, troops, and naval support to the American colonists, making victory over Britain possible." },
+  { term: "Post-Revolutionary Views on Slavery", definition: "After independence, some Americans saw slavery as contradictory to revolutionary ideals, but slavery remained deeply rooted, especially in the South." },
+  { term: "The Declaration of Independence", definition: "The 1776 document announcing the colonies' separation from Britain and asserting natural rights and popular sovereignty." },
+  { term: "Natural Liberty", definition: "The Enlightenment idea that all people are born with inherent rights and freedoms that governments should protect." },
+  { term: "Thomas Paine", definition: "The author of Common Sense, whose writing encouraged colonists to support independence from Britain." },
+  { term: "Christopher Columbus", definition: "The Italian explorer whose 1492 voyage under Spain opened sustained European contact with the Americas." },
+  { term: "Guns, Germs, and Steel", definition: "A framework arguing that geography, disease, technology, and environment helped shape global inequalities and European conquest." },
+  { term: "The Boston Massacre", definition: "A 1770 clash in which British soldiers killed five colonists, later used as Patriot propaganda against British rule." },
+  { term: "The Boston Tea Party", definition: "A 1773 protest in which colonists dumped British tea into Boston Harbor to resist taxation and imperial control." },
+  { term: "The American Revolution", definition: "The colonial struggle for independence from Britain, fought between 1775 and 1783." },
+  { term: "George Washington", definition: "Commander of the Continental Army and later the first president of the United States, symbolizing national leadership and unity." },
+  { term: "John Adams", definition: "A leading Patriot, advocate for independence, diplomat, and the second president of the United States." },
+  { term: "The Intolerable Acts", definition: "Punitive laws passed by Britain after the Boston Tea Party to punish Massachusetts and reassert imperial authority." },
+  { term: "The Continental Congress", definition: "The colonial governing body that coordinated resistance to Britain and later managed the Revolutionary War effort." },
+  { term: "The Battle of Saratoga", definition: "A major American victory in 1777 that convinced France to ally with the colonies." },
+  { term: "The Battle of Yorktown", definition: "The decisive 1781 battle in which British General Cornwallis surrendered, effectively ending the Revolutionary War." }
+];
+
+let cards = FLASHCARDS.slice();
+let index = 0;
+let show = false;
+
+const termEl = document.getElementById('term');
+const defEl = document.getElementById('definition');
+const progEl = document.getElementById('progress');
+const showBtn = document.getElementById('showBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const copyBtn = document.getElementById('copyBtn');
+
+function render() {
+  const c = cards[index];
+  progEl.textContent = `Card ${index + 1} of ${cards.length}`;
+  termEl.textContent = c.term;
+  defEl.textContent = show ? c.definition : '(Press Space or click “Show Answer”)';
+  showBtn.textContent = show ? 'Hide Answer' : 'Show Answer';
+}
+
+function nextCard() {
+  show = false;
+  index = (index + 1) % cards.length;
+  render();
+}
+function prevCard() {
+  show = false;
+  index = (index - 1 + cards.length) % cards.length;
+  render();
+}
+function shuffleCards() {
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  index = 0;
+  show = false;
+  render();
+}
+function copyQuizlet() {
+  const text = cards.map(c => `${c.term}\t${c.definition}`).join('\n');
+  navigator.clipboard.writeText(text);
+  alert('Copied flashcards for Quizlet — paste into Quizlet import.');
+}
+
+showBtn.addEventListener('click', () => { show = !show; render(); });
+prevBtn.addEventListener('click', prevCard);
+nextBtn.addEventListener('click', nextCard);
+shuffleBtn.addEventListener('click', shuffleCards);
+copyBtn.addEventListener('click', copyQuizlet);
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key.toLowerCase() === 's') shuffleCards();
+  if (e.key === ' ') {
+    show = !show;
+    render();
+    e.preventDefault();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
